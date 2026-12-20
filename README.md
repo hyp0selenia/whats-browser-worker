@@ -22,12 +22,14 @@
 | Worker 名称 | `whats-browser-worker` |
 | 生产分支 | `main` |
 | 根目录 | 仓库根目录（`/`） |
-| 构建命令 | `npx cf build` |
-| 部署命令 | `npx cf deploy --prebuilt` |
-| 预览部署命令 | `npx cf previews deploy` |
+| 构建命令 | 留空（Wrangler 部署时自动打包 Worker） |
+| 部署命令 | `npx wrangler deploy` |
+| 预览部署命令 | `npx wrangler preview` |
 | Node.js | 仓库中的 `.node-version` 指定 24.x |
 
-Cloudflare 会从根目录的 `cloudflare.config.ts` 和 `package.json` 识别 cf CLI 项目。无需创建 GitHub Actions 或设置 Cloudflare API Token 来完成原生 Workers Builds 集成。
+Cloudflare 默认使用 `npx wrangler deploy`，由根目录的 `wrangler.jsonc` 指定 `worker.js` 作为 Worker 入口，Wrangler 版本固定在 `package.json` 中。无需创建 GitHub Actions 或设置 Cloudflare API Token 来完成原生 Workers Builds 集成。
+
+从旧版本升级时，如果曾在 Cloudflare 控制台手动配置 `cf` CLI 构建或部署命令，请改用上表中的命令再重新部署。若原本使用默认的 `npx wrangler deploy`，直接重新部署即可。
 
 参考：[Deploy to Cloudflare 按钮](https://developers.cloudflare.com/workers/platform/deploy-buttons/) · [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)。
 
@@ -45,11 +47,11 @@ npm run dev
 
 ```bash
 npm run build
-npx cf auth login
-npm run deploy:prebuilt
+npx wrangler login
+npm run deploy
 ```
 
-也可以运行 `npm run deploy`，在本地构建后直接部署。若使用 Cloudflare 控制台的 Worker 编辑器，可将 `worker.js` 的完整模块代码复制进去并部署。
+`npm run build` 执行 Wrangler 部署预检，将打包结果写入 `dist/`。`npm run deploy` 会打包并直接部署。若使用 Cloudflare 控制台的 Worker 编辑器，可将 `worker.js` 的完整模块代码复制进去并部署。
 
 ## 检测功能
 
@@ -84,8 +86,7 @@ npm run deploy:prebuilt
 ```text
 .
 ├── worker.js              # Worker 入口、HTML、CSS、检测脚本和 JSON 接口
-├── cloudflare.config.ts    # Cloudflare Workers 配置
-├── vite.config.js          # Cloudflare 本地开发与构建插件
+├── wrangler.jsonc          # Cloudflare Workers 配置
 ├── package.json
 ├── package-lock.json       # 固定构建依赖
 ├── .node-version           # Workers Builds 的 Node.js 版本
