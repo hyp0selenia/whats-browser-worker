@@ -1,90 +1,98 @@
-# 浏览器检测器 (Browser Detector)
+# 浏览器检测器 · Browser Detector
 
-一个纯前端的浏览器身份检测工具，部署为 Cloudflare Worker。无需后端存储，所有检测均在本地浏览器完成，不上传任何数据。
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hyp0selenia/whats-browser-worker)
 
-## ✨ 功能特点
+一个面向桌面浏览器、手机浏览器和 App 内嵌 WebView 的检测工具。使用原生 HTML、CSS、JavaScript 和 Cloudflare Workers，无需数据库、KV、API 密钥或第三方检测服务。
 
-- **精准识别国产浏览器与 App 内嵌浏览器**
-  - 微信、企业微信、QQ/TIM、QQ 浏览器
-  - UC、华为、小米、夸克、360 系列、百度、搜狗、猎豹、傲游、2345
-  - 淘宝、支付宝、钉钉、微博、今日头条、抖音、小红书、美团、京东、拼多多
-  - 网易新闻、网易云音乐、Vivo、OPPO、三星等
-- **国际主流浏览器**：Chrome、Firefox、Safari、Edge、Opera、Brave、Vivaldi、Arc 等
-- **引擎检测**：Blink / WebKit / Gecko / Trident / EdgeHTML
-- **系统与设备信息**：操作系统、平台、语言、时区、网络类型、屏幕与视口
-- **硬件信息**：CPU 核心、设备内存、触控点、电池电量（如可用）
-- **功能支持检测**：Service Worker、WebAssembly、WebGL/WebGPU、WebRTC、WebAuthn、Clipboard、Notifications 等 40+ 项
-- **WebGL / GPU 信息**：厂商、渲染器、最大纹理尺寸等
-- **存储能力**：localStorage / sessionStorage / IndexedDB / Cache API 及配额
-- **User-Agent Client Hints**（高熵值）：平台版本、架构、机型等
-- **HTTP 请求头回显**（通过 httpbin）
-- 响应式深色主题，适配手机与桌面
+## 一键部署
 
-## 🚀 部署方式
+点击上方 **Deploy to Cloudflare** 按钮，按照页面提示授权 GitHub 和 Cloudflare，创建仓库及 Worker。首次部署后，向新仓库的生产分支推送代码，Cloudflare Workers Builds 会自动重新构建、部署。
 
-### 方式一：Cloudflare Workers（推荐）
+### 绑定已有 GitHub 仓库
 
-1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/) → Workers & Pages → 创建应用
-2. 选择「创建 Worker」
-3. 将 `whats-browser-worker.js` 的内容完整粘贴到编辑器中
-4. 点击「部署」
-5. （可选）绑定自定义域名
+如果已经拥有本项目的 GitHub 仓库，可在 [Cloudflare 控制台](https://dash.cloudflare.com/) 中直接连接该仓库。
 
-或使用 Wrangler CLI：
+1. 打开 **Workers & Pages → 创建应用 → GitHub**（首次使用需授权 Cloudflare GitHub App）。
+2. 选择 `whats-browser-worker` 仓库及生产分支 `main`。
+3. 确认下表中的设置。已创建 Worker 的用户可以在其 **Settings → Builds** 中连接仓库。
+4. 选择部署。完成后使用页面提供的 `workers.dev` 地址访问。
+
+| 设置项 | 值 |
+| --- | --- |
+| Worker 名称 | `whats-browser-worker` |
+| 生产分支 | `main` |
+| 根目录 | 仓库根目录（`/`） |
+| 构建命令 | `npx cf build` |
+| 部署命令 | `npx cf deploy --prebuilt` |
+| 预览部署命令 | `npx cf previews deploy` |
+| Node.js | 仓库中的 `.node-version` 指定 24.x |
+
+Cloudflare 会从根目录的 `cloudflare.config.ts` 和 `package.json` 识别 cf CLI 项目。无需创建 GitHub Actions 或设置 Cloudflare API Token 来完成原生 Workers Builds 集成。
+
+参考：[Deploy to Cloudflare 按钮](https://developers.cloudflare.com/workers/platform/deploy-buttons/) · [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)。
+
+### 本地开发与 CLI 部署
+
+建议使用 Node.js 24 LTS（24.15 及以上）或 Node.js 22.22.2 及以上的 22.x 版本。仓库的 `packageManager` 指定 npm 12.0.1，使 Cloudflare 构建环境与本地锁文件一致。
 
 ```bash
-# 安装
-npm install -g wrangler
-
-# 登录
-wrangler login
-
-# 在项目目录创建 wrangler.toml（可选）
-# name = "browser-detector"
-# main = "whats-browser-worker.js"
-# compatibility_date = "2024-01-01"
-
-# 部署
-wrangler deploy
+npm ci
+npm test
+npm run dev
 ```
 
-### 方式二：静态托管
+打开终端中显示的本地地址。生产构建与部署命令：
 
-把脚本中的 `HTML` 常量内容提取为独立的 `index.html`，然后托管到：
-
-- Cloudflare Pages
-- Vercel
-- Netlify
-- GitHub Pages
-- 任意静态服务器
-
-## 📁 项目结构
-
+```bash
+npm run build
+npx cf auth login
+npm run deploy:prebuilt
 ```
+
+也可以运行 `npm run deploy`，在本地构建后直接部署。若使用 Cloudflare 控制台的 Worker 编辑器，可将 `worker.js` 的完整模块代码复制进去并部署。
+
+## 检测功能
+
+- 国内浏览器及应用：企业微信、微信、QQ/TIM、QQ 浏览器、UC、华为、小米、夸克、360、百度、搜狗、猎豹、傲游、2345、淘宝、支付宝、钉钉、微博、抖音、今日头条、小红书、美团、京东、拼多多、网易、Vivo、OPPO 等。
+- 国际浏览器：Chrome、Chromium、Edge、Firefox、Safari、Opera、Brave、Vivaldi、Arc、三星浏览器等，以及 Android WebView、通用 WebView、Electron 和旧版 IE。
+- 渲染引擎与系统识别，结合 UA 和可用的 Client Hints 改进浏览器版本、Windows 10/11、iPadOS 等推断。也可手动粘贴任意 User-Agent 在本地分析。
+- 屏幕、视口、网络、语言、时区、硬件、触控、电池、插件、WebGL/GPU 和浏览器存储配额。
+- 50+ 项 Web API 和特性可用性检查，包含 WebGPU、WebRTC、WebAuthn、WebTransport、Web Crypto 等。
+- 当前 Worker 回显同源 HTTP 请求中的常用诊断头，并显示 Cloudflare 数据中心、国家/地区代码、HTTP 和 TLS 协议信息。
+- 自动适配系统深浅色与移动端。支持复制 UA、复制完整报告、下载 JSON 和重新检测。
+
+浏览器名称、系统和引擎由浏览器公开的信息推断。UA 可能被简化或伪装，部分套壳浏览器无法可靠区分。Web API 是否真正可用还受权限、隐私策略和安全上下文影响。
+
+## 路由
+
+| 路径 | 用途 |
+| --- | --- |
+| `/` | 检测页面 |
+| `/app.js` | 浏览器检测逻辑 |
+| `/style.css` | 页面样式 |
+| `/api/headers` | 常用请求头和 Cloudflare 边缘连接信息（JSON） |
+| `/healthz` | 健康检查（JSON） |
+
+服务支持 GET 和 HEAD，诊断 JSON 响应禁止缓存。真实边缘数据仅在 Cloudflare 环境中可用，本地模拟值仅供开发。
+
+## 隐私
+
+客户端设备检测在浏览器执行，请求头回显只访问同源的 `/api/headers`。该接口返回白名单中的诊断头及有限的边缘连接信息，排除 Cookie、Authorization、Cloudflare 客户端 IP 等敏感请求头。项目不包含数据库、报告上传、外部检测 API 或统计脚本。JSON 下载及剪贴板输出由用户主动触发。
+
+## 项目结构
+
+```text
 .
-├── whats-browser-worker.js   # Cloudflare Worker 入口（包含完整 HTML）
-└── README.md
+├── worker.js              # Worker 入口、HTML、CSS、检测脚本和 JSON 接口
+├── cloudflare.config.ts    # Cloudflare Workers 配置
+├── vite.config.js          # Cloudflare 本地开发与构建插件
+├── package.json
+├── package-lock.json       # 固定构建依赖
+├── .node-version           # Workers Builds 的 Node.js 版本
+├── test/
+│   └── worker.test.js      # 路由与浏览器识别回归检测
+├── README.md
+└── LICENSE
 ```
 
-## 🔒 隐私说明
-
-- 所有检测逻辑运行在用户浏览器本地
-- 仅向 `https://httpbin.org/headers` 发起一次请求用于展示 HTTP 请求头（可自行移除）
-- 不收集、不存储、不上传任何用户数据
-
-## 🛠️ 技术栈
-
-- 纯原生 HTML / CSS / JavaScript（无框架）
-- Cloudflare Workers 运行时
-- 使用 `navigator`、`screen`、`matchMedia`、WebGL、Client Hints 等浏览器 API
-
-## 📝 自定义
-
-如需修改检测逻辑或 UI，直接编辑 `whats-browser-worker.js` 中的 `HTML` 模板字符串即可。主要逻辑在 `<script>` 部分：
-
-- `detectBrowser()` — 浏览器识别（优先匹配国产套壳与 App WebView）
-- `detectOS()` — 操作系统识别
-- 各类 `render*()` 函数负责渲染对应卡片
-
-## AI
-100% AI Generated
+MIT License
